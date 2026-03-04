@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diario de Mercado — Santi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #faf7f2;
+    --surface2: #ede8df;
+    --border: #d4cdc0;
+    --ink: #1a1612;
+    --ink2: #6b6358;
+    --ink3: #a09890;
+    --accent: #c4382a;
+    --accent2: #2a6496;
+    --gold: #b8860b;
+    --green: #2d6a4f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    background-image: 
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 27px,
+        rgba(180,170,155,0.15) 27px,
+        rgba(180,170,155,0.15) 28px
+      );
+  }
+
+  /* HEADER */
+  .masthead {
+    border-bottom: 3px double var(--ink);
+    padding: 20px 32px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .masthead-left {}
+
+  .masthead-vol {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink2);
+    margin-bottom: 2px;
+  }
+
+  .masthead-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+
+  .masthead-sub {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink2);
+    margin-top: 3px;
+  }
+
+  .masthead-right {
+    text-align: right;
+    font-size: 10px;
+    color: var(--ink2);
+    line-height: 1.8;
+  }
+
+  .masthead-date {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  /* NAV */
+  .nav-strip {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    color: var(--ink2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+  }
+
+  .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--ink2); color: var(--ink); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid #e8c8c5;
+    font-size: 10px;
+    padding: 4px 10px;
+  }
+
+  .btn-danger:hover { background: #fdf0ee; }
+
+  /* FORM */
+  .form-paper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--ink);
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 4px 4px 0 var(--border);
+  }
+
+  .form-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-row.full { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink2);
+  }
+
+  input, textarea, select {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--ink);
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--ink);
+    background: white;
+  }
+
+  textarea { resize: vertical; line-height: 1.7; }
+
+  /* TAGS */
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .tag-option {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    color: var(--ink2);
+    background: var(--bg);
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .tag-option:hover { border-color: var(--ink2); }
+  .tag-option.selected { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .tag-macro.selected { background: var(--accent2); border-color: var(--accent2); }
+  .tag-empresa.selected { background: var(--green); border-color: var(--green); }
+  .tag-tecnico.selected { background: var(--gold); border-color: var(--gold); color: white; }
+  .tag-arg.selected { background: var(--accent); border-color: var(--accent); }
+  .tag-personal.selected { background: #6b4f8a; border-color: #6b4f8a; }
+
+  /* CONVICTION */
+  .conviction-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .conv-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--ink2);
+    transition: all 0.15s;
+  }
+
+  .conv-btn:hover { border-color: var(--ink); }
+  .conv-btn.selected { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* SECTION LABEL */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 12px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink3);
+  }
+
+  .section-rule::before, .section-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ENTRIES */
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ink);
+    margin-bottom: 20px;
+    box-shadow: 3px 3px 0 var(--border);
+    transition: box-shadow 0.15s;
+    cursor: pointer;
+  }
+
+  .entry-card:hover { box-shadow: 5px 5px 0 var(--border); }
+
+  .entry-card.macro { border-left-color: var(--accent2); }
+  .entry-card.empresa { border-left-color: var(--green); }
+  .entry-card.tecnico { border-left-color: var(--gold); }
+  .entry-card.arg { border-left-color: var(--accent); }
+  .entry-card.personal { border-left-color: #6b4f8a; }
+
+  .entry-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .entry-meta {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink3);
+    margin-bottom: 5px;
+  }
+
+  .entry-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .entry-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .entry-tag {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .etag-macro { background: #e8f0f8; color: var(--accent2); }
+  .etag-empresa { background: #e8f4ee; color: var(--green); }
+  .etag-tecnico { background: #fef9e7; color: var(--gold); }
+  .etag-arg { background: #fdf0ee; color: var(--accent); }
+  .etag-personal { background: #f4eefa; color: #6b4f8a; }
+  .etag-ticker { background: var(--surface2); color: var(--ink2); }
+
+  .entry-conviction {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    white-space: nowrap;
+    color: var(--ink2);
+    background: var(--bg);
+  }
+
+  .entry-body {
+    padding: 16px 20px;
+  }
+
+  .entry-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink2);
+    white-space: pre-wrap;
+    max-height: 120px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .entry-text.expanded { max-height: none; }
+
+  .entry-text::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: linear-gradient(transparent, var(--surface));
+    pointer-events: none;
+  }
+
+  .entry-text.expanded::after { display: none; }
+
+  .entry-footer {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .expand-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    letter-spacing: 0.3px;
+  }
+
+  /* FOLLOW UP */
+  .followup-section {
+    background: #fffef5;
+    border: 1px dashed var(--gold);
+    border-radius: 2px;
+    padding: 12px 16px;
+    margin-top: 12px;
+  }
+
+  .followup-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .followup-text {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink2);
+    white-space: pre-wrap;
+  }
+
+  /* STATS */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .stat-cell {
+    background: var(--surface);
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink3);
+    margin-top: 4px;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  /* FILTER CHIPS */
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--ink2);
+    transition: all 0.15s;
+  }
+
+  .chip:hover { border-color: var(--ink2); }
+  .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink3);
+    font-size: 12px;
+    line-height: 2.5;
+    border: 1px dashed var(--border);
+    background: var(--surface);
+  }
+
+  .empty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--ink2);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .hidden { display: none !important; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,22,18,0.6);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--ink);
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+    padding: 28px;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink2);
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+  }
+
+  .followup-form { margin-top: 16px; }
+
+  /* TICKER PILLS */
+  .ticker-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .ticker-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 600px) {
+    .masthead { padding: 16px; }
+    .main { padding: 20px 16px; }
+    .form-paper { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-left">
+    <div class="masthead-vol">Vol. I · Est. 2026</div>
+    <div class="masthead-title">The Market Journal</div>
+    <div class="masthead-sub">Diario de análisis de mercados · Santi</div>
+  </div>
+  <div class="masthead-right">
+    <div class="masthead-date" id="today-date"></div>
+    <div id="entry-count-header">— entradas</div>
+    <div style="margin-top:6px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="exportData()">↓ Exportar</button>
+      <button class="btn btn-primary" onclick="showView('nueva')">+ Nueva entrada</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-strip">
+  <button class="nav-btn active" onclick="showView('portada')" id="nav-portada">Portada</button>
+  <button class="nav-btn" onclick="showView('nueva')" id="nav-nueva">Nueva entrada</button>
+  <button class="nav-btn" onclick="showView('archivo')" id="nav-archivo">Archivo</button>
+</div>
+
+<div class="main">
+
+  <!-- ===== PORTADA ===== -->
+  <div id="view-portada">
+    <div id="portada-empty" class="empty">
+      <span class="empty-title">Primer número</span>
+      Todo análisis empieza con una observación.<br>
+      Hacé clic en <strong>+ Nueva entrada</strong> para escribir la primera.
+    </div>
+
+    <div id="portada-content" class="hidden">
+      <div class="stats-bar" id="stats-bar"></div>
+
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--ink3);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        Últimas entradas
+      </div>
+
+      <div id="portada-entries"></div>
+    </div>
+  </div>
+
+  <!-- ===== NUEVA ENTRADA ===== -->
+  <div id="view-nueva" class="hidden">
+    <div class="form-paper">
+      <div class="form-headline">Nueva entrada</div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="field">
+          <label>Tickers relacionados (separados por coma)</label>
+          <input type="text" id="f-tickers" placeholder="VIST, YPF, BRENT, PAMPAR...">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label>Titular — qué pasó hoy</label>
+          <input type="text" id="f-titulo" placeholder="Ej: VIST cae 0.6% pese a Brent en 81 — riesgo país en 600pb explica la brecha">
+        </div>
+      </div>
+
+      <div class="section-rule">Categorías</div>
+      <div class="field">
+        <label>Tema principal (podés elegir varios)</label>
+        <div class="tag-grid" id="tag-selector">
+          <span class="tag-option tag-macro" data-tag="macro" onclick="toggleTag(this)">Macro global</span>
+          <span class="tag-option tag-arg" data-tag="arg" onclick="toggleTag(this)">Argentina</span>
+          <span class="tag-option tag-empresa" data-tag="empresa" onclick="toggleTag(this)">Empresa / ADR</span>
+          <span class="tag-option tag-tecnico" data-tag="tecnico" onclick="toggleTag(this)">Análisis técnico</span>
+          <span class="tag-option tag-personal" data-tag="personal" onclick="toggleTag(this)">Reflexión personal</span>
+        </div>
+      </div>
+
+      <div class="section-rule">Análisis</div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label>¿Qué observaste? (hechos)</label>
+          <textarea id="f-hechos" rows="4" placeholder="Brent en 81, VIST -0.6%, YPF -0.62%. Riesgo país rozó 600pb. El conflicto EE.UU.-Irán interrumpió el 20% del suministro por Hormuz..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label>¿Por qué creés que pasó? (tu interpretación)</label>
+          <textarea id="f-interpretacion" rows="4" placeholder="La desconexión entre Brent alcista y ADRs bajistas se explica por el riesgo país, no por los fundamentos de las empresas. El mercado aplica descuento por ser activos argentinos en momento de pánico global..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label>¿Qué no entendés todavía? (dudas abiertas)</label>
+          <textarea id="f-dudas" rows="3" placeholder="Por qué el Wyckoff Volume mostró barra roja gigante exactamente a las 20:45 dos días seguidos. ¿Es un algoritmo? ¿Un institucional específico?"></textarea>
+        </div>
+      </div>
+
+      <div class="section-rule">Hipótesis y convicción</div>
+
+      <div class="form-row full">
+        <div class="field">
+          <label>Hipótesis a verificar — ¿qué esperás que pase?</label>
+          <textarea id="f-hipotesis" rows="3" placeholder="Si el riesgo país baja de 500pb y Brent se mantiene sobre 80, VIST debería recuperar hacia 63-65 en las próximas semanas..."></textarea>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:16px">
+        <label>Nivel de convicción de tu análisis</label>
+        <div class="conviction-row" id="conviction-selector">
+          <button class="conv-btn" data-val="explorando" onclick="setConviction(this)">🔍 Explorando</button>
+          <button class="conv-btn" data-val="probable" onclick="setConviction(this)">📊 Probable</button>
+          <button class="conv-btn" data-val="convencido" onclick="setConviction(this)">💡 Convencido</button>
+          <button class="conv-btn" data-val="certeza" onclick="setConviction(this)">🎯 Alta certeza</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="guardarEntrada()">Publicar entrada</button>
+        <button class="btn btn-ghost" onclick="showView('portada')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ARCHIVO ===== -->
+  <div id="view-archivo" class="hidden">
+    <div class="search-bar">
+      <input class="search-input" type="text" id="search-input" placeholder="Buscar en el diario..." oninput="renderArchivo()">
+    </div>
+
+    <div class="filter-chips" id="filter-chips">
+      <button class="chip active" data-filter="all" onclick="setFilter(this)">Todo</button>
+      <button class="chip" data-filter="macro" onclick="setFilter(this)">Macro global</button>
+      <button class="chip" data-filter="arg" onclick="setFilter(this)">Argentina</button>
+      <button class="chip" data-filter="empresa" onclick="setFilter(this)">Empresa / ADR</button>
+      <button class="chip" data-filter="tecnico" onclick="setFilter(this)">Técnico</button>
+      <button class="chip" data-filter="personal" onclick="setFilter(this)">Reflexión</button>
+    </div>
+
+    <div id="archivo-entries"></div>
+    <div id="archivo-empty" class="empty hidden">
+      <span class="empty-title">Sin resultados</span>
+      Probá con otro término o categoría.
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+      <div>
+        <div class="entry-meta" id="modal-meta"></div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="entry-tags" id="modal-tags"></div>
+      </div>
+      <button class="btn btn-ghost" onclick="closeModal()" style="flex-shrink:0">✕ Cerrar</button>
+    </div>
+
+    <div id="modal-tickers" class="ticker-pills" style="margin-bottom:12px"></div>
+
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:16px 0 6px">Hechos observados</div>
+    <div class="modal-body" id="modal-hechos"></div>
+
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:16px 0 6px">Interpretación</div>
+    <div class="modal-body" id="modal-interp"></div>
+
+    <div id="modal-dudas-wrap">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:16px 0 6px">Dudas abiertas</div>
+      <div class="modal-body" id="modal-dudas"></div>
+    </div>
+
+    <div id="modal-hipotesis-wrap">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink3);margin:16px 0 6px">Hipótesis</div>
+      <div class="modal-body" id="modal-hipotesis"></div>
+    </div>
+
+    <div id="modal-followup-existing" class="followup-section hidden">
+      <div class="followup-label">📌 Seguimiento posterior</div>
+      <div class="followup-text" id="modal-followup-text"></div>
+    </div>
+
+    <div class="followup-form">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px">
+        + Agregar seguimiento — ¿qué pasó después?
+      </div>
+      <textarea id="followup-input" rows="3" placeholder="Ej: Una semana después VIST rebotó a 62. Mi hipótesis fue correcta — el riesgo país era el driver, no el fundamental..." style="border-color:var(--gold)"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;justify-content:space-between;flex-wrap:wrap;">
+        <button class="btn btn-ghost" style="font-size:10px;padding:6px 14px;border-color:var(--gold);color:var(--gold)" onclick="guardarFollowup()">Guardar seguimiento</button>
+        <button class="btn-danger btn" id="modal-delete-btn">Eliminar entrada</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let entradas = JSON.parse(localStorage.getItem('diario_entradas') || '[]');
+let selectedTags = [];
+let selectedConviction = '';
+let activeFilter = 'all';
+let openEntryId = null;
+
+// ===== UTILS =====
+const today = () => new Date().toISOString().split('T')[0];
+const fmtDate = d => {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${day} ${meses[parseInt(m)-1]} ${y}`;
+};
+
+const tagLabel = {
+  macro: 'Macro global', arg: 'Argentina',
+  empresa: 'Empresa / ADR', tecnico: 'Técnico', personal: 'Reflexión'
+};
+
+const convLabel = {
+  explorando: '🔍 Explorando', probable: '📊 Probable',
+  convencido: '💡 Convencido', certeza: '🎯 Alta certeza'
+};
+
+// ===== INIT =====
+document.getElementById('today-date').textContent = fmtDate(today());
+document.getElementById('f-fecha').value = today();
+updateHeaderCount();
+renderPortada();
+
+// ===== TABS =====
+function showView(name) {
+  ['portada','nueva','archivo'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+    document.getElementById('nav-' + v).classList.remove('active');
+  });
+  document.getElementById('view-' + name).classList.remove('hidden');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'portada') renderPortada();
+  if (name === 'archivo') renderArchivo();
+  if (name === 'nueva') {
+    document.getElementById('f-fecha').value = today();
+  }
+}
+
+// ===== TAGS & CONVICTION =====
+function toggleTag(el) {
+  el.classList.toggle('selected');
+  const tag = el.dataset.tag;
+  if (selectedTags.includes(tag)) {
+    selectedTags = selectedTags.filter(t => t !== tag);
+  } else {
+    selectedTags.push(tag);
+  }
+}
+
+function setConviction(el) {
+  document.querySelectorAll('.conv-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedConviction = el.dataset.val;
+}
+
+// ===== GUARDAR =====
+function guardarEntrada() {
+  const titulo = document.getElementById('f-titulo').value.trim();
+  if (!titulo) { alert('El titular no puede estar vacío.'); return; }
+
+  const tickersRaw = document.getElementById('f-tickers').value;
+  const tickers = tickersRaw.split(',').map(t => t.trim().toUpperCase()).filter(Boolean);
+
+  const entrada = {
+    id: Date.now(),
+    fecha: document.getElementById('f-fecha').value || today(),
+    titulo,
+    tickers,
+    tags: [...selectedTags],
+    conviction: selectedConviction,
+    hechos: document.getElementById('f-hechos').value.trim(),
+    interpretacion: document.getElementById('f-interpretacion').value.trim(),
+    dudas: document.getElementById('f-dudas').value.trim(),
+    hipotesis: document.getElementById('f-hipotesis').value.trim(),
+    followup: '',
+  };
+
+  entradas.unshift(entrada);
+  localStorage.setItem('diario_entradas', JSON.stringify(entradas));
+
+  // reset
+  ['f-titulo','f-tickers','f-hechos','f-interpretacion','f-dudas','f-hipotesis'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('selected'));
+  document.querySelectorAll('.conv-btn').forEach(b => b.classList.remove('selected'));
+  selectedTags = [];
+  selectedConviction = '';
+
+  updateHeaderCount();
+  showView('portada');
+}
+
+// ===== RENDER ENTRADA CARD =====
+function renderCard(e, container) {
+  const mainTag = e.tags[0] || '';
+  const card = document.createElement('div');
+  card.className = `entry-card ${mainTag}`;
+  card.onclick = () => openModal(e.id);
+
+  const tagsHtml = e.tags.map(t => `<span class="entry-tag etag-${t}">${tagLabel[t]||t}</span>`).join('') +
+    e.tickers.map(t => `<span class="entry-tag etag-ticker">${t}</span>`).join('');
+
+  const preview = (e.hechos || e.interpretacion || '').substring(0, 180) + '...';
+  const hasMore = (e.hechos + e.interpretacion).length > 180;
+
+  card.innerHTML = `
+    <div class="entry-header">
+      <div>
+        <div class="entry-meta">${fmtDate(e.fecha)}</div>
+        <div class="entry-title">${e.titulo}</div>
+        <div class="entry-tags">${tagsHtml}</div>
+      </div>
+      ${e.conviction ? `<div class="entry-conviction">${convLabel[e.conviction]||e.conviction}</div>` : ''}
+    </div>
+    <div class="entry-body">
+      <div class="entry-text">${preview}</div>
+      ${e.followup ? `<div class="followup-section" style="margin-top:12px"><div class="followup-label">📌 Seguimiento</div><div class="followup-text">${e.followup.substring(0,120)}${e.followup.length>120?'...':''}</div></div>` : ''}
+    </div>
+    <div class="entry-footer">
+      <button class="expand-btn" onclick="event.stopPropagation();openModal(${e.id})">Leer completo →</button>
+      <span style="font-size:10px;color:var(--ink3)">${e.followup ? '✓ Con seguimiento' : 'Sin seguimiento aún'}</span>
+    </div>
+  `;
+
+  container.appendChild(card);
+}
+
+// ===== PORTADA =====
+function renderPortada() {
+  updateHeaderCount();
+  const empty = document.getElementById('portada-empty');
+  const content = document.getElementById('portada-content');
+
+  if (entradas.length === 0) {
+    empty.classList.remove('hidden');
+    content.classList.add('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  content.classList.remove('hidden');
+
+  // Stats
+  const totalEntradas = entradas.length;
+  const conFollowup = entradas.filter(e => e.followup).length;
+  const tagCounts = {};
+  entradas.forEach(e => e.tags.forEach(t => tagCounts[t] = (tagCounts[t]||0)+1));
+  const topTag = Object.entries(tagCounts).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-cell"><div class="stat-val">${totalEntradas}</div><div class="stat-label">Entradas</div></div>
+    <div class="stat-cell"><div class="stat-val">${conFollowup}</div><div class="stat-label">Con seguimiento</div></div>
+    <div class="stat-cell"><div class="stat-val">${totalEntradas - conFollowup}</div><div class="stat-label">Sin seguimiento</div></div>
+    <div class="stat-cell"><div class="stat-val" style="font-size:16px">${topTag ? tagLabel[topTag[0]] : '—'}</div><div class="stat-label">Tema frecuente</div></div>
+  `;
+
+  const container = document.getElementById('portada-entries');
+  container.innerHTML = '';
+  entradas.slice(0, 5).forEach(e => renderCard(e, container));
+}
+
+// ===== ARCHIVO =====
+function setFilter(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = el.dataset.filter;
+  renderArchivo();
+}
+
+function renderArchivo() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  let filtered = entradas.filter(e => {
+    const matchFilter = activeFilter === 'all' || e.tags.includes(activeFilter);
+    const matchSearch = !query ||
+      e.titulo.toLowerCase().includes(query) ||
+      e.hechos.toLowerCase().includes(query) ||
+      e.interpretacion.toLowerCase().includes(query) ||
+      e.tickers.some(t => t.toLowerCase().includes(query));
+    return matchFilter && matchSearch;
+  });
+
+  const container = document.getElementById('archivo-entries');
+  const emptyEl = document.getElementById('archivo-empty');
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    emptyEl.classList.remove('hidden');
+  } else {
+    emptyEl.classList.add('hidden');
+    filtered.forEach(e => renderCard(e, container));
+  }
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  const e = entradas.find(x => x.id === id);
+  if (!e) return;
+  openEntryId = id;
+
+  document.getElementById('modal-meta').textContent = fmtDate(e.fecha);
+  document.getElementById('modal-title').textContent = e.titulo;
+
+  const tagsHtml = e.tags.map(t => `<span class="entry-tag etag-${t}">${tagLabel[t]||t}</span>`).join('') +
+    (e.conviction ? `<span class="entry-tag etag-ticker">${convLabel[e.conviction]}</span>` : '');
+  document.getElementById('modal-tags').innerHTML = tagsHtml;
+
+  document.getElementById('modal-tickers').innerHTML = e.tickers.map(t => `<span class="ticker-pill">${t}</span>`).join('');
+
+  document.getElementById('modal-hechos').textContent = e.hechos || '—';
+  document.getElementById('modal-interp').textContent = e.interpretacion || '—';
+
+  const dudasWrap = document.getElementById('modal-dudas-wrap');
+  if (e.dudas) { dudasWrap.classList.remove('hidden'); document.getElementById('modal-dudas').textContent = e.dudas; }
+  else { dudasWrap.classList.add('hidden'); }
+
+  const hipWrap = document.getElementById('modal-hipotesis-wrap');
+  if (e.hipotesis) { hipWrap.classList.remove('hidden'); document.getElementById('modal-hipotesis').textContent = e.hipotesis; }
+  else { hipWrap.classList.add('hidden'); }
+
+  const fuExisting = document.getElementById('modal-followup-existing');
+  if (e.followup) { fuExisting.classList.remove('hidden'); document.getElementById('modal-followup-text').textContent = e.followup; }
+  else { fuExisting.classList.add('hidden'); }
+
+  document.getElementById('followup-input').value = e.followup || '';
+
+  document.getElementById('modal-delete-btn').onclick = () => eliminarEntrada(id);
+
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(event) {
+  if (event && event.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  openEntryId = null;
+}
+
+// override close btn
+document.querySelector('.modal .btn-ghost').onclick = () => {
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  openEntryId = null;
+};
+
+function guardarFollowup() {
+  if (!openEntryId) return;
+  const text = document.getElementById('followup-input').value.trim();
+  const idx = entradas.findIndex(e => e.id === openEntryId);
+  if (idx === -1) return;
+  entradas[idx].followup = text;
+  localStorage.setItem('diario_entradas', JSON.stringify(entradas));
+
+  const fuExisting = document.getElementById('modal-followup-existing');
+  if (text) { fuExisting.classList.remove('hidden'); document.getElementById('modal-followup-text').textContent = text; }
+  else { fuExisting.classList.add('hidden'); }
+
+  renderPortada();
+  if (document.getElementById('view-archivo').classList.contains('hidden') === false) renderArchivo();
+}
+
+function eliminarEntrada(id) {
+  if (!confirm('¿Eliminar esta entrada del diario?')) return;
+  entradas = entradas.filter(e => e.id !== id);
+  localStorage.setItem('diario_entradas', JSON.stringify(entradas));
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.body.style.overflow = '';
+  openEntryId = null;
+  updateHeaderCount();
+  renderPortada();
+  renderArchivo();
+}
+
+function updateHeaderCount() {
+  document.getElementById('entry-count-header').textContent = `${entradas.length} entrada${entradas.length !== 1 ? 's' : ''}`;
+}
+
+// ===== EXPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(entradas, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diario-mercado-' + today() + '.json';
+  a.click();
+}
+</script>
+</body>
+</html>
